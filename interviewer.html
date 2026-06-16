@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Powered Hardware Interview Simulator for ECE Student</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-950 border-b border-slate-800 py-4 px-6 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-xs">AI-ECE</div>
+            <h1 class="text-sm md:text-base font-semibold tracking-wide text-slate-200">AI Powered Hardware Interview Simulator</h1>
+        </div>
+        <div id="user-profile-widget" class="hidden text-xs md:text-sm flex items-center gap-4">
+            <span class="text-slate-400">User: <strong id="widget-username" class="text-blue-400"></strong> (<span id="widget-userid" class="font-mono text-xs"></span>)</span>
+            <button onclick="handleLogout()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded text-xs transition-all border border-slate-700">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow container mx-auto max-w-4xl p-4 md:p-6 flex flex-col justify-center">
+
+        <!-- VIEW 1: SIGN IN PAGE -->
+        <section id="view-signin" class="bg-slate-950 border border-slate-800 rounded-xl p-8 max-w-md mx-auto w-full shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-100">Sign In</h2>
+                <p class="text-slate-400 text-sm mt-1">Access the ECE Hardware Interview Simulator</p>
+            </div>
+            <form onsubmit="handleSignIn(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Username</label>
+                    <input type="text" id="signin-username" required class="w-full bg-slate-900 border border-slate-800 rounded px-4 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Enter username">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+                    <input type="password" id="signin-password" required class="w-full bg-slate-900 border border-slate-800 rounded px-4 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="••••••••">
+                </div>
+                <div id="signin-error" class="text-red-400 text-xs hidden"></div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded transition-all">
+                    Sign In
+                </button>
+            </form>
+            <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                <p class="text-sm text-slate-400">Don't have an account?</p>
+                <button onclick="showView('view-signup')" class="text-blue-400 hover:underline text-sm font-medium mt-1">Create Account / Sign Up</button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: SIGN UP PAGE -->
+        <section id="view-signup" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-8 max-w-md mx-auto w-full shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-100">Sign Up</h2>
+                <p class="text-slate-400 text-sm mt-1">Register a new student account</p>
+            </div>
+            <form onsubmit="handleSignUp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Username</label>
+                    <input type="text" id="signup-username" required minlength="3" class="w-full bg-slate-900 border border-slate-800 rounded px-4 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="e.g. Ramesh_ECE">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+                    <input type="password" id="signup-password" required minlength="4" class="w-full bg-slate-900 border border-slate-800 rounded px-4 py-2 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Choose a password">
+                </div>
+                <div id="signup-error" class="text-red-400 text-xs hidden"></div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded transition-all">
+                    Generate Account & Log In
+                </button>
+            </form>
+            <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                <p class="text-sm text-slate-400">Already registered?</p>
+                <button onclick="showView('view-signin')" class="text-blue-400 hover:underline text-sm font-medium mt-1">Sign In here</button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: MAIN DOMAIN SELECTION (DASHBOARD / HOME) -->
+        <section id="view-dashboard" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-8 w-full shadow-2xl">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-100">ECE Practice Domains</h2>
+                <p class="text-slate-400 text-sm mt-1">Click on a domain to start practicing. Each test contains exactly 15 questions with a 15-second timer per question.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="domain-grid">
+                <!-- Dynamic Domains list -->
+            </div>
+        </section>
+
+        <!-- VIEW 4: DIFFICULTY LEVEL SELECTION -->
+        <section id="view-level" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-8 max-w-xl mx-auto w-full shadow-2xl">
+            <h2 class="text-2xl font-bold text-slate-100 text-center mb-1">Select Level</h2>
+            <p class="text-slate-400 text-center text-sm mb-6" id="level-domain-title">Domain: Circuit Theory</p>
+
+            <div class="space-y-4">
+                <button onclick="startSession('easy')" class="w-full p-4 bg-slate-900 hover:bg-slate-850 border border-emerald-900/50 hover:border-emerald-700/50 rounded-lg text-left transition-all flex justify-between items-center group">
+                    <div>
+                        <strong class="text-emerald-400 text-lg font-semibold">Easy Level</strong>
+                        <p class="text-slate-400 text-xs mt-1">Fundamental definitions and basic principles.</p>
+                    </div>
+                    <span class="text-emerald-500 font-bold group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </button>
+                <button onclick="startSession('medium')" class="w-full p-4 bg-slate-900 hover:bg-slate-850 border border-yellow-900/50 hover:border-yellow-700/50 rounded-lg text-left transition-all flex justify-between items-center group">
+                    <div>
+                        <strong class="text-yellow-400 text-lg font-semibold">Medium Level</strong>
+                        <p class="text-slate-400 text-xs mt-1">Intermediate analytical calculations and parametric problems.</p>
+                    </div>
+                    <span class="text-yellow-500 font-bold group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </button>
+                <button onclick="startSession('hard')" class="w-full p-4 bg-slate-900 hover:bg-slate-850 border border-red-900/50 hover:border-red-700/50 rounded-lg text-left transition-all flex justify-between items-center group">
+                    <div>
+                        <strong class="text-red-400 text-lg font-semibold">Hard Level</strong>
+                        <p class="text-slate-400 text-xs mt-1">Complex system boundaries, layout analysis and limits.</p>
+                    </div>
+                    <span class="text-red-500 font-bold group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </button>
+            </div>
+
+            <button onclick="showView('view-dashboard')" class="mt-6 block text-center text-slate-400 hover:text-slate-200 text-sm font-medium mx-auto transition-colors">
+                &larr; Back to Domains
+            </button>
+        </section>
+
+        <!-- VIEW 5: ACTIVE QUIZ MODULE -->
+        <section id="view-quiz" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-6 md:p-8 w-full max-w-2xl mx-auto shadow-2xl relative">
+            
+            <!-- Back to Home Button during Quiz -->
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="abortSession()" class="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 px-3 py-1.5 rounded transition-all">
+                    &larr; Back to Home Page
+                </button>
+                <span id="quiz-meta" class="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Circuit Theory | EASY</span>
+            </div>
+
+            <!-- Top Progress Visualizer & Timer -->
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-6">
+                <div>
+                    <h3 id="quiz-title" class="font-bold text-base md:text-lg text-slate-100">Practice Session</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="timer-box" class="flex flex-col items-center bg-slate-900 border border-slate-800 px-3 py-1 rounded">
+                        <span class="text-[8px] uppercase font-bold tracking-wider text-slate-400">Timer</span>
+                        <span id="countdown-timer" class="text-sm font-mono font-bold text-red-500">15s</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[9px] text-slate-400 uppercase block font-medium">Progress</span>
+                        <span id="question-progress" class="text-xs md:text-sm font-bold text-blue-400">1 / 15</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question & Answers Container -->
+            <div class="space-y-6">
+                <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-800/80">
+                    <p id="question-text" class="text-sm md:text-base text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <div id="answer-inputs" class="space-y-3">
+                    <!-- Dynamic inputs rendered here -->
+                </div>
+            </div>
+
+            <!-- New Multi-Action Navigation Bar -->
+            <div class="mt-8 pt-4 border-t border-slate-800 flex flex-col gap-3">
+                
+                <!-- Helper response state visual feedback -->
+                <div class="flex justify-between items-center text-xs text-slate-500">
+                    <span id="answered-indicator">Not Answered yet</span>
+                    <button onclick="clearCurrentSelection()" class="text-blue-400 hover:text-blue-300 transition-colors">Clear Selection</button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                    <div class="flex gap-2">
+                        <!-- Back button -->
+                        <button id="nav-back-btn" onclick="goToPrevQuestion()" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 disabled:opacity-40 disabled:hover:bg-slate-900 px-4 py-2 rounded text-xs transition-all">
+                            &larr; Back
+                        </button>
+                        <!-- Skip / Mark Not Answered button -->
+                        <button onclick="skipAndMarkNotAnswered()" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-yellow-500 px-3 py-2 rounded text-xs transition-all">
+                            Skip / Leave Blank
+                        </button>
+                    </div>
+
+                    <!-- Next/Submit button -->
+                    <button id="nav-next-btn" onclick="submitAndGoNext()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded text-xs font-semibold transition-all shadow-md shadow-blue-950">
+                        Next &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 6: RESULTS & PERFORMANCE REVIEW -->
+        <section id="view-results" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-6 md:p-8 w-full max-w-2xl mx-auto shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-100">Session Evaluation</h2>
+                <p class="text-slate-400 text-sm mt-1">Detailed hardware capability breakdown</p>
+            </div>
+
+            <!-- Score Visualizer & AI Feedback Core -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                
+                <!-- Performance Grade & Score -->
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-6 text-center flex flex-col justify-center items-center">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Overall Rating</span>
+                    
+                    <!-- Dynamic Rating Badge (Good / Bad / Excellent) -->
+                    <div id="performance-rating-badge" class="mt-2 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase">
+                        EXCELLENT
+                    </div>
+
+                    <div class="text-4xl font-extrabold text-slate-100 mt-4 mb-1">
+                        <span id="final-score">0</span> / <span id="total-score">15</span>
+                    </div>
+                    <div id="percentage-score" class="text-xs text-slate-400">0% correct answers</div>
+                </div>
+
+                <!-- Automated AI Review Module -->
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-blue-400 font-bold flex items-center gap-1.5">
+                            <span class="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                            AI Performance Evaluation
+                        </span>
+                        <p id="ai-evaluation-text" class="text-xs text-slate-300 mt-3 leading-relaxed italic">
+                            Processing responses...
+                        </p>
+                    </div>
+                    <div class="text-[10px] text-slate-500 mt-2 border-t border-slate-800 pt-2">
+                        Evaluated based on response trends and accuracy thresholds.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individual Question Breakdown Review -->
+            <div class="space-y-4 mb-6">
+                <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Itemized Review Analysis</h3>
+                <div id="results-breakdown" class="divide-y divide-slate-800 max-h-56 overflow-y-auto pr-2">
+                    <!-- Dynamic details populated from JS -->
+                </div>
+            </div>
+
+            <!-- Interactive Navigation Alternatives -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded text-sm transition-all shadow-md">
+                    Re-Attempt Level
+                </button>
+                <button onclick="showView('view-dashboard')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium px-6 py-2 rounded text-sm transition-all border border-slate-700">
+                    Different Domain
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 text-slate-600 text-center py-4 text-[11px]">
+        &copy; AI Powered Hardware Interview Simulator for ECE Students. Developed for ECE core practice.
+    </footer>
+
+    <!-- Main JavaScript Logic Section (re-utilizing ECE static question data bank) -->
+    <script>
+        // Use the comprehensive 15 questions per level dataset defined previously
+        // Keeping templates inside a globally clean variable object
+        const domains = [
+            { id: "circuit_theory", name: "Circuit Theory", desc: "RLC networks, filters, KVL/KCL, theorems" },
+            { id: "electronic_devices", name: "Electronic Devices", desc: "Semiconductors, transport physics, PN junctions" },
+            { id: "vlsi", name: "VLSI", desc: "CMOS layout, timing, stick diagrams, propagation delay" },
+            { id: "communication_systems", name: "Communication Systems", desc: "Analog/digital schemes, Shannon limits, modulation" },
+            { id: "signals_systems", name: "Signal and Systems", desc: "LTI properties, Fourier, Laplace, and Z-transforms" },
+            { id: "microprocessors", name: "Microprocessors", desc: "8085/8086 logic models, registers, stack architectures" },
+            { id: "bjt", name: "BJT", desc: "Biasing models, amplifiers, Small-signal models, hybrid-pi" }
+        ];
+
+        // Include the previous extensive question templates block (each contains exactly 15 valid questions)
+        const eceTemplates = {
+            circuit_theory: {
+                easy: [
+                    { q: "What is the equivalent resistance of three 15-ohm resistors connected in parallel?", o: ["5 ohms", "45 ohms", "15 ohms", "7.5 ohms"], a: "5 ohms", t: "mcq" },
+                    { q: "Ohm's Law states that current is directly proportional to voltage and inversely proportional to resistance. (True/False)", o: ["True", "False"], a: "True", t: "mcq" },
+                    { q: "The basic SI unit of mutual and self-inductance is the ____.", a: "henry", t: "fitb" },
+                    { q: "What is the ideal internal resistance of an ideal voltage source?", o: ["Zero", "Infinite", "100 ohms", "1 megohm"], a: "Zero", t: "mcq" },
+                    { q: "A capacitor blocks ____ current at steady state.", a: "direct", t: "fitb" },
+                    { q: "Which circuit theorem relies on replacing a network with an equivalent current source and parallel resistor?", o: ["Thevenin's", "Norton's", "Superposition", "Millman's"], a: "Norton's", t: "mcq" },
+                    { q: "The algebraic sum of all voltages around any closed loop is equal to ____.", a: "zero", t: "fitb" },
+                    { q: "What is the power dissipated by a 10-ohm resistor with 3A of current flowing through it?", o: ["30W", "90W", "100W", "300W"], a: "90W", t: "mcq" },
+                    { q: "What is the reciprocal of impedance?", o: ["Admittance", "Conductance", "Susceptance", "Reactance"], a: "Admittance", t: "mcq" },
+                    { q: "In an AC circuit, what is the power factor of a purely capacitive load?", o: ["1", "0", "0.5", "-1"], a: "0", t: "mcq" },
+                    { q: "An inductor opposes rapid changes in ____.", a: "current", t: "fitb" },
+                    { q: "The time constant of a series RC circuit is represented by the formula T = ____.", a: "RC", t: "fitb" },
+                    { q: "What frequency does a high-pass filter block?", o: ["High frequencies", "Low frequencies", "All frequencies", "Resonant frequencies"], a: "Low frequencies", t: "mcq" },
+                    { q: "In a balanced Wheatstone bridge, the current through the central galvanometer is ____.", a: "zero", t: "fitb" },
+                    { q: "What is the RMS value of a sinusoidal voltage with peak amplitude of 10V?", o: ["7.07V", "5V", "10V", "14.14V"], a: "7.07V", t: "mcq" }
+                ],
+                medium: [
+                    { q: "Calculate the cutoff frequency (in Hz) of a series RC low-pass filter where R = 1k ohm and C = 1uF.", o: ["159 Hz", "1592 Hz", "15.9 Hz", "1.59 kHz"], a: "159 Hz", t: "mcq" },
+                    { q: "What is the Q-factor of a series RLC resonant circuit if R = 10 ohms, L = 1mH, and C = 10uF?", o: ["1", "3.16", "10", "100"], a: "1", t: "mcq" },
+                    { q: "The maximum power transfer to a load occurs when load impedance equals the ____ conjugate of source impedance.", a: "complex", t: "fitb" },
+                    { q: "What is the resonance frequency of an LC circuit with L = 4mH and C = 1uF in radians/sec?", o: ["15811 rad/s", "1581 rad/s", "5000 rad/s", "25000 rad/s"], a: "15811 rad/s", t: "mcq" },
+                    { q: "In a series RLC circuit, at frequencies above the resonant frequency, the circuit behaves like a/an ____ load.", o: ["Inductive", "Capacitive", "Resistive", "Short-circuit"], a: "Inductive", t: "mcq" },
+                    { q: "What is the damping factor value of a critically damped second-order circuit?", a: "1", t: "fitb" },
+                    { q: "The maximum power transfer theorem efficiency is equal to exactly ____ percent.", a: "50", t: "fitb" },
+                    { q: "Which parameter is constant across all nodes in a nodal analysis setup?", o: ["Current", "Voltage", "Power", "Charge"], a: "Voltage", t: "mcq" },
+                    { q: "What is the voltage across an inductor at the exact instant an ideal DC source is switched on?", o: ["Zero", "Maximum source voltage", "Half of source voltage", "Infinite"], a: "Maximum source voltage", t: "mcq" },
+                    { q: "What is the transient response speed metric related to the time needed to reach 50% of the final value?", o: ["Rise Time", "Delay Time", "Settling Time", "Peak Time"], a: "Delay Time", t: "mcq" },
+                    { q: "A network has 5 nodes and 8 branches. How many independent KCL node equations are needed?", o: ["4", "5", "8", "3"], a: "4", t: "mcq" },
+                    { q: "Superposition theorem is applicable only to ____ circuits.", a: "linear", t: "fitb" },
+                    { q: "The phase angle between voltage and current in a purely inductive circuit is ____ degrees.", a: "90", t: "fitb" },
+                    { q: "What is the equivalent inductance of two 10mH coupled coils with zero mutual inductance in series?", o: ["5mH", "20mH", "10mH", "40mH"], a: "20mH", t: "mcq" },
+                    { q: "In transient analysis, the response of a system containing no external independent sources is called the ____ response.", a: "natural", t: "fitb" }
+                ],
+                hard: [
+                    { q: "For a two-port network, what parameters relate the terminal voltages to the terminal currents in terms of open-circuits?", o: ["Z-parameters", "Y-parameters", "h-parameters", "ABCD-parameters"], a: "Z-parameters", t: "mcq" },
+                    { q: "A lossless transmission line has characteristic impedance of 50 ohms. If terminated in 75 ohms, what is the SWR?", o: ["1.5", "1.25", "2.0", "3.0"], a: "1.5", t: "mcq" },
+                    { q: "Under what state does a circuit's impedance matrix Z have equal cross-terms, such that Z12 = Z21?", a: "reciprocal", t: "fitb" },
+                    { q: "In a circuit with complex load ZL = RL + jXL and source impedance ZS = RS + jXS, if only RL is adjustable, the maximum power is transferred when RL = ____.", o: ["sqrt(RS^2 + (XS + XL)^2)", "RS", "sqrt(RS^2 + XS^2)", "RS + XL"], a: "sqrt(RS^2 + (XS + XL)^2)", t: "mcq" },
+                    { q: "The poles of a stable and passive driving-point impedance must lie on the ____ half of the s-plane.", a: "left", t: "fitb" },
+                    { q: "What is the transient settling time threshold percentage commonly used in engineering metrics?", o: ["2%", "10%", "50%", "90%"], a: "2%", "t": "mcq" },
+                    { q: "The integral of a unit step function yields a unit ____ function.", a: "ramp", t: "fitb" },
+                    { q: "What is the input impedance of a short-circuited lossless transmission line of length equal to quarter wavelength?", o: ["Zero", "Infinite", "Characteristic Impedance", "Complex Conjugate"], a: "Infinite", t: "mcq" },
+                    { q: "What is the phase margin of a marginally stable system?", o: ["0 degrees", "45 degrees", "90 degrees", "180 degrees"], a: "0 degrees", t: "mcq" },
+                    { q: "An ideal transformer is characterized by being lossless and having a coupling coefficient k equal to ____.", a: "1", t: "fitb" },
+                    { q: "For a highly selective parallel resonant RLC loop, if resistance increases, the bandwidth ____.", o: ["increases", "decreases", "remains constant", "becomes infinite"], a: "decreases", t: "mcq" },
+                    { q: "The poles of a LC network transfer function are purely ____.", a: "imaginary", t: "fitb" },
+                    { q: "If a two-port system is symmetrical, the A parameter in the transmission matrix equals the ____ parameter.", a: "D", t: "fitb" },
+                    { q: "What is the convolution of two unit step functions?", o: ["Unit step", "Unit ramp", "Delta function", "Exponential decay"], a: "Unit ramp", t: "mcq" },
+                    { q: "In network synthesis, the Foster-1 form realizes driving-point functions using a series of parallel ____ blocks.", a: "LC", t: "fitb" }
+                ]
+            },
+            electronic_devices: {
+                easy: [
+                    { q: "What is the majority carrier in p-type semiconductors?", o: ["Electrons", "Holes", "Protons", "Neutrons"], a: "Holes", t: "mcq" },
+                    { q: "The width of the depletion region in a PN junction ____ under reverse bias conditions.", o: ["increases", "decreases", "remains constant", "becomes zero"], a: "increases", t: "mcq" },
+                    { q: "The bandgap of Pure Silicon at room temperature is approximately ____ eV.", a: "1.1", t: "fitb" },
+                    { q: "What does an LED emit when current passes through in forward bias?", o: ["Light", "Heat", "X-Rays", "Magnetic waves"], a: "Light", t: "mcq" },
+                    { q: "Pure semiconductors without impurities are classified as ____ semiconductors.", a: "intrinsic", t: "fitb" },
+                    { q: "What device allows current to flow in only one direction?", o: ["Resistor", "Capacitor", "Diode", "Inductor"], a: "Diode", t: "mcq" },
+                    { q: "The process of adding impurities to an intrinsic semiconductor is called ____.", a: "doping", t: "fitb" },
+                    { q: "What is the typical barrier potential of a Silicon diode at room temperature?", o: ["0.3V", "0.7V", "1.1V", "1.5V"], a: "0.7V", t: "mcq" },
+                    { q: "Germanium diodes have a forward threshold voltage of approximately ____ volts.", a: "0.3", t: "fitb" },
+                    { q: "What type of diode is designed to operate safely inside its breakdown region?", o: ["Zener Diode", "Varactor Diode", "Tunnel Diode", "Schottky Diode"], a: "Zener Diode", t: "mcq" },
+                    { q: "The Fermi level in an n-type semiconductor lies closer to the ____ band.", a: "conduction", t: "fitb" },
+                    { q: "A varactor diode behaves like a variable ____ under reverse bias.", a: "capacitor", t: "fitb" },
+                    { q: "What charge carrier has the highest mobility in Silicon?", o: ["Electrons", "Holes", "Both have equal mobility", "Neither has mobility"], a: "Electrons", t: "mcq" },
+                    { q: "Schottky diodes have a metal-semiconductor junction which results in ____ storage charge.", a: "zero", t: "fitb" },
+                    { q: "What is the primary current transport mechanism in a reverse-biased PN junction?", o: ["Drift", "Diffusion", "Generation", "Recombination"], a: "Drift", t: "mcq" }
+                ],
+                medium: [
+                    { q: "Which current component dominates in a forward-biased PN junction?", o: ["Drift Current", "Diffusion Current", "Tunneling Current", "Leakage Current"], a: "Diffusion Current", t: "mcq" },
+                    { q: "What is the value of the ideality factor (n) for an ideal silicon diode under moderately high forward bias?", a: "1", t: "fitb" },
+                    { q: "The capacitance associated with the charge storage in the depletion layer of a PN junction is called ____ capacitance.", a: "transition", t: "fitb" },
+                    { q: "Under high electric fields, carrier velocity ceases to increase with the field. This effect is known as ____ velocity.", o: ["saturation", "diffusion", "terminal", "drift"], a: "saturation", t: "mcq" },
+                    { q: "What is the unit of carrier mobility?", o: ["cm^2/V-s", "V/cm-s", "cm/s", "cm^2/s"], a: "cm^2/V-s", t: "mcq" },
+                    { q: "The temperature coefficient of a Zener breakdown diode above 6V is ____ (positive/negative).", a: "positive", t: "fitb" },
+                    { q: "A semiconductor material where conduction band directly aligns with valence band peak is called a ____ bandgap material.", a: "direct", t: "fitb" },
+                    { q: "What kind of junction is formed inside a Schottky diode?", o: ["Metal-Semiconductor", "P-N Junction", "Metal-Oxide", "Insulator-Semiconductor"], a: "Metal-Semiconductor", t: "mcq" },
+                    { q: "What parameter measures the average distance a carrier travels before recombining?", o: ["Diffusion length", "Debye length", "Mean free path", "Depletion width"], a: "Diffusion length", t: "mcq" },
+                    { q: "The process of a hole and electron neutralizing each other is called ____.", a: "recombination", t: "fitb" },
+                    { q: "What device exhibits negative resistance and is heavily doped?", o: ["Tunnel Diode", "PIN Diode", "LED", "Varactor"], a: "Tunnel Diode", t: "mcq" },
+                    { q: "The Einstein relation relates diffusion constant D to mobility as D / mobility = ____.", a: "kT/q", t: "fitb" },
+                    { q: "What is the typical reverse recovery time of a Schottky diode compared to a PN junction diode?", o: ["Much smaller", "Much larger", "Exactly equal", "Infinite"], a: "Much smaller", t: "mcq" },
+                    { q: "The built-in potential of a PN junction depends on the logarithm of the ____ product.", a: "doping", t: "fitb" },
+                    { q: "Which type of device uses an insulated gate to control current flow through a channel?", o: ["MOSFET", "BJT", "Diode", "SCR"], a: "MOSFET", t: "mcq" }
+                ],
+                hard: [
+                    { q: "What physical effect describes the reduction in threshold voltage of a short-channel MOSFET as drain voltage increases?", o: ["DIBL", "Channel length modulation", "Hot carrier injection", "Velocity saturation"], a: "DIBL", t: "mcq" },
+                    { q: "What is the theoretical subthreshold swing limit of a standard planar MOSFET at room temperature?", o: ["60 mV/decade", "80 mV/decade", "100 mV/decade", "120 mV/decade"], a: "60 mV/decade", t: "mcq" },
+                    { q: "The capacitance associated with minority carrier storage in the neutral regions under forward bias is ____ capacitance.", a: "diffusion", t: "fitb" },
+                    { q: "Which equation is used to calculate the spatial distribution of potential within a semiconductor device?", o: ["Poisson's Equation", "Schrödinger's Equation", "Maxwell's Equations", "Euler's Equation"], a: "Poisson's Equation", t: "mcq" },
+                    { q: "In a heavily reverse-biased diode, if the depletion region breaks down due to direct ionization by high energy carriers, it is called ____ breakdown.", a: "avalanche", t: "fitb" },
+                    { q: "The characteristic length over which a local charge imbalance is neutralized in a semiconductor is the ____ length.", a: "Debye", t: "fitb" },
+                    { q: "What causes the threshold voltage of a MOSFET to increase when the source-to-body voltage increases?", o: ["Body Effect", "Early Effect", "Miller Effect", "Narrow channel effect"], a: "Body Effect", t: "mcq" },
+                    { q: "What is the relationship between intrinsic carrier concentration (ni) and temperature (T)?", o: ["ni increases exponentially with T", "ni decreases linearly with T", "ni is independent of T", "ni increases as T squared"], a: "ni increases exponentially with T", t: "mcq" },
+                    { q: "The recombination process that involves three particles (typically two electrons and one hole) is called ____ recombination.", a: "Auger", t: "fitb" },
+                    { q: "What device structure uses a 2D electron gas (2DEG) at a heterojunction interface for high frequency performance?", o: ["HEMT", "FinFET", "MESFET", "IGBT"], a: "HEMT", t: "mcq" },
+                    { q: "The work function difference between gate and channel is represented by the term ____ in threshold voltage formulas.", a: "PhiMS", t: "fitb" },
+                    { q: "What is the primary degradation mechanism caused by high energy electrons breaching the gate oxide interface over time?", o: ["Hot Carrier Injection", "Punchthrough", "Latch-up", "Electromigration"], a: "Hot Carrier Injection", t: "mcq" },
+                    { q: "The drain current in saturation for an ideal long-channel MOSFET is proportional to the ____ of the overdrive voltage.", a: "square", t: "fitb" },
+                    { q: "What parameter represents the maximum frequency at which a transistor can provide power gain?", o: ["fmax", "ft", "cutoff frequency", "unity gain frequency"], a: "fmax", t: "mcq" },
+                    { q: "In semiconductor physics, what states that np = ni^2 at thermal equilibrium?", o: ["Law of Mass Action", "Poisson's Law", "Einstein's Relation", "Fermi Dirac Distribution"], a: "Law of Mass Action", t: "mcq" }
+                ]
+            },
+            vlsi: {
+                easy: [
+                    { q: "What does CMOS stand for?", o: ["Complementary Metal Oxide Semiconductor", "Conductive Metal On Silicon", "Complex Metal Oxide Substrate", "Capacitive Metal Oxide Switch"], a: "Complementary Metal Oxide Semiconductor", t: "mcq" },
+                    { q: "In a standard static CMOS inverter, if the input is high, which transistor is ON?", o: ["NMOS", "PMOS", "Both NMOS and PMOS", "Neither"], a: "NMOS", t: "mcq" },
+                    { q: "The physical design guidelines specified to prevent layout errors are called ____ rules.", a: "design", t: "fitb" },
+                    { q: "What is the primary advantage of CMOS over pure NMOS logic?", o: ["Zero static power dissipation", "Faster switching speed", "Less silicon area", "Lower manufacturing cost"], a: "Zero static power dissipation", t: "mcq" },
+                    { q: "What is the standard logic output of a CMOS inverter when input is 0V?", a: "VDD", t: "fitb" },
+                    { q: "The minimum time required for a data input to be stable before the clock edge is called ____ time.", o: ["Setup", "Hold", "Propagation", "Rise"], a: "Setup", t: "mcq" },
+                    { q: "The minimum time a data signal must remain stable after the clock edge is called ____ time.", a: "hold", t: "fitb" },
+                    { q: "Which material is historically used for the gate electrode in modern sub-micron CMOS transistors?", o: ["Polysilicon", "Aluminum", "Copper", "Gold"], a: "Polysilicon", t: "mcq" },
+                    { q: "The scaling of transistor dimensions described by Gordon Moore is widely known as ____ Law.", a: "Moore's", t: "fitb" },
+                    { q: "What represents the physical representations of layouts using colors and boundaries?", o: ["Stick diagrams", "Schematics", "Flowcharts", "State diagrams"], a: "Stick diagrams", t: "mcq" },
+                    { q: "PMOS transistors have lower drive current than NMOS because holes have lower ____.", a: "mobility", t: "fitb" },
+                    { q: "What is the Boolean function realized by a parallel connection of two NMOS transistors in a static CMOS gate pull-down network?", o: ["NOR", "NAND", "AND", "OR"], a: "NOR", t: "mcq" },
+                    { q: "The threshold voltage of a transistor represents the minimum gate-to-source voltage to form a conduction ____.", a: "channel", t: "fitb" },
+                    { q: "What kind of logic styles use a clock signal to evaluate the logic output dynamically?", o: ["Dynamic Logic", "Static Logic", "Pass Transistor Logic", "Ratioed Logic"], a: "Dynamic Logic", t: "mcq" },
+                    { q: "The parasitic capacitance between gate and drain/source due to physical overlap is called ____ capacitance.", a: "overlap", t: "fitb" }
+                ],
+                medium: [
+                    { q: "In static CMOS logic gates, the pull-up network is always constructed using ____ transistors.", o: ["PMOS", "NMOS", "BJT", "BiCMOS"], a: "PMOS", t: "mcq" },
+                    { q: "The ratio of PMOS width to NMOS width in a symmetric CMOS inverter is typically around ____.", a: "2", t: "fitb" },
+                    { q: "What parasitic condition in CMOS circuits creates a low-impedance path between VDD and GND, leading to high currents?", o: ["Latch-up", "Hot carrier injection", "Punchthrough", "Body effect"], a: "Latch-up", t: "mcq" },
+                    { q: "What is the logical effort of a 2-input NAND gate?", o: ["4/3", "5/3", "3/3", "2"], a: "4/3", t: "mcq" },
+                    { q: "The delay component that scales linearly with the fan-out of a gate is called the ____ delay.", a: "effort", t: "fitb" },
+                    { q: "What is the dynamic power consumption equation for a CMOS inverter?", o: ["P = f * C * VDD^2", "P = I * VDD", "P = VDD * C * f", "P = I^2 * R"], a: "P = f * C * VDD^2", t: "mcq" },
+                    { q: "To prevent latch-up, designers use guard ____ around wells and substrates.", a: "rings", t: "fitb" },
+                    { q: "Which layout style minimizes wire length and maximizes density by merging diffusion areas?", o: ["Euler Path layout", "Standard Cell layout", "Gate Array layout", "FPGA layout"], a: "Euler Path layout", t: "mcq" },
+                    { q: "A transmission gate is constructed by connecting an NMOS and a PMOS transistor in ____.", a: "parallel", t: "fitb" },
+                    { q: "What type of clock distribution network is designed to minimize clock skew?", o: ["H-Tree network", "Grid network", "Daisy chain", "Spanning tree"], a: "H-Tree network", t: "mcq" },
+                    { q: "If the rise time of a CMOS gate is much slower than its fall time, the PMOS transistor is too ____.", o: ["small", "large", "doped", "capacitive"], a: "small", t: "mcq" },
+                    { q: "The difference in arrival times of the clock signal at different parts of a chip is called clock ____.", a: "skew", t: "fitb" },
+                    { q: "What parameter represents the range of input voltages for which a logic gate produces valid logic outputs?", o: ["Noise Margin", "Threshold Voltage", "Propagation Delay", "Dynamic Range"], a: "Noise Margin", t: "mcq" },
+                    { q: "In a dynamic CMOS gate, the charge sharing problem occurs during the ____ phase.", a: "evaluation", t: "fitb" },
+                    { q: "What is the logic function of a 2-input pass transistor logic using a transmission gate?", o: ["Multiplexer", "Inverter", "AND", "XOR"], a: "Multiplexer", t: "mcq" }
+                ],
+                hard: [
+                    { q: "In sub-micron CMOS, what does the term DFM stand for?", o: ["Design for Manufacturability", "Design for Memory", "Design for Mobility", "Dynamic Frequency Modulation"], a: "Design for Manufacturability", t: "mcq" },
+                    { q: "Which scaling theory maintains the electric field intensity constant by scaling dimensions and voltage by the same factor?", o: ["Constant Field Scaling", "Constant Voltage Scaling", "Lateral Scaling", "Proportional Scaling"], a: "Constant Field Scaling", t: "mcq" },
+                    { q: "The phenomenon where high current density causes the physical displacement of metal atoms in interconnects is called ____.", a: "electromigration", t: "fitb" },
+                    { q: "What type of simulation is performed to analyze circuit performance at extreme operational corners (e.g. PVT)?", o: ["Corner Analysis", "Monte Carlo Analysis", "Transient Analysis", "DC Sweep"], a: "Corner Analysis", t: "mcq" },
+                    { q: "The time difference between clock arrivals at sequential elements which limits the maximum frequency is called clock ____.", a: "jitter", t: "fitb" },
+                    { q: "Which metric of a flip-flop represents the delay from the active clock edge to the output data becoming valid?", o: ["Tc-q", "Tsetup", "Thold", "Tpd"], a: "Tc-q", t: "mcq" },
+                    { q: "In extremely thin gate oxides, the quantum mechanical transport of carriers through the barrier is known as gate oxide ____.", a: "tunneling", t: "fitb" },
+                    { q: "What logic style uses precharge and evaluation with cascaded static logic inverters to prevent race conditions?", o: ["Domino Logic", "NORA Logic", "Zipper Logic", "Pass Transistor Logic"], a: "Domino Logic", t: "mcq" },
+                    { q: "The ratio of the total gate capacitance of a logic gate to that of a minimum sized inverter is the ____ effort.", a: "logical", t: "fitb" },
+                    { q: "What technique reduces leakage power in standby mode by turning off the power supply to inactive blocks?", o: ["Power Gating", "Clock Gating", "Dynamic Voltage Scaling", "Multi-threshold CMOS"], a: "Power Gating", t: "mcq" },
+                    { q: "The spatial variations in threshold voltages between two adjacent, identical transistors is called ____.", a: "mismatch", t: "fitb" },
+                    { q: "What is the primary limit on clock speed in modern chips?", o: ["Interconnect delay", "Transistor switching speed", "Power dissipation limit", "Package parasitics"], a: "Power dissipation limit", t: "mcq" },
+                    { q: "The logical effort of a 3-input NOR gate is ____.", o: ["7/3", "5/3", "9/3", "2"], a: "7/3", t: "mcq" },
+                    { q: "What layout optimization technique reduces gate resistance by splitting a wide transistor into multiple parallel branches?", a: "fingering", t: "fitb" },
+                    { q: "The physical layout of power and ground lines in a grid to avoid voltage drops is called the power ____.", a: "grid", t: "fitb" }
+                ]
+            },
+            communication_systems: {
+                easy: [
+                    { q: "What is the primary purpose of modulation in communication systems?", o: ["To reduce antenna size", "To increase noise", "To decrease bandgap", "To reduce data rate"], a: "To reduce antenna size", t: "mcq" },
+                    { q: "Which modulation technique modifies the amplitude of the carrier wave?", o: ["AM", "FM", "PM", "FSK"], a: "AM", t: "mcq" },
+                    { q: "The theorem defining the minimum sampling rate required to avoid aliasing is the ____ theorem.", a: "Nyquist", t: "fitb" },
+                    { q: "What kind of noise is present at all frequencies with equal power spectral density?", o: ["White Noise", "Flicker Noise", "Shot Noise", "Thermal Noise"], a: "White Noise", t: "mcq" },
+                    { q: "The ratio of signal power to noise power is abbreviated as ____.", a: "SNR", t: "fitb" },
+                    { q: "Which modulation is more resistant to amplitude-based environmental noise?", o: ["FM", "AM", "ASK", "PAM"], a: "FM", t: "mcq" },
+                    { q: "The process of converting continuous-time signals to discrete-time levels is called ____.", a: "quantization", t: "fitb" },
+                    { q: "What device converts an analog signal to a digital format?", o: ["ADC", "DAC", "Modem", "Amplifier"], a: "ADC", t: "mcq" },
+                    { q: "The band of frequencies allocated for a transmission is called the ____.", a: "bandwidth", t: "fitb" },
+                    { q: "What type of multiplexing separates users by allocating unique time slots?", o: ["TDMA", "FDMA", "CDMA", "SDMA"], a: "TDMA", t: "mcq" },
+                    { q: "What does FSK stand for?", o: ["Frequency Shift Keying", "Frequency Signal Keying", "Fast Shift Keying", "Filter Shift Keying"], a: "Frequency Shift Keying", t: "mcq" },
+                    { q: "In a superheterodyne receiver, the intermediate frequency is abbreviated as ____.", a: "IF", t: "fitb" },
+                    { q: "Which transmission medium uses light pulses to transmit data?", o: ["Optical Fiber", "Coaxial Cable", "Twisted Pair", "Waveguide"], a: "Optical Fiber", t: "mcq" },
+                    { q: "The unwanted coupling between two adjacent signal lines is called ____.", a: "crosstalk", t: "fitb" },
+                    { q: "What device in communication systems converts energy from one physical form to another?", o: ["Transducer", "Filter", "Mixer", "Amplifier"], a: "Transducer", t: "mcq" }
+                ],
+                medium: [
+                    { q: "What is the channel capacity formula defined by Shannon-Hartley?", o: ["C = B * log2(1 + SNR)", "C = 2 * B", "C = B * log10(SNR)", "C = B / SNR"], a: "C = B * log2(1 + SNR)", t: "mcq" },
+                    { q: "The number of symbols transmitted per second is called the ____ rate.", a: "baud", t: "fitb" },
+                    { q: "In superheterodyne receivers, what is the frequency that can also mix with the LO to produce the same IF as the RF signal?", o: ["Image Frequency", "Local Frequency", "Carrier Frequency", "Intermediate Frequency"], a: "Image Frequency", t: "mcq" },
+                    { q: "What is the modulation index of an AM wave where maximum amplitude is 10V and minimum amplitude is 2V?", o: ["0.67", "0.5", "1.5", "0.8"], a: "0.67", t: "mcq" },
+                    { q: "What block in a receiver recovers the original modulating signal from the modulated carrier?", o: ["Demodulator", "Oscillator", "Filter", "Amplifier"], a: "Demodulator", t: "mcq" },
+                    { q: "The ratio of peak frequency deviation to the modulating frequency in FM is the ____ index.", a: "modulation", t: "fitb" },
+                    { q: "Which digital modulation technique varies both the amplitude and phase of the carrier?", o: ["QAM", "ASK", "PSK", "FSK"], a: "QAM", t: "mcq" },
+                    { q: "The phenomenon where high frequency signals appear as lower frequencies due to undersampling is called ____.", a: "aliasing", t: "fitb" },
+                    { q: "What is the bandwidth of an FM wave with frequency deviation of 75kHz and modulating frequency of 15kHz according to Carson's Rule?", o: ["180 kHz", "90 kHz", "150 kHz", "210 kHz"], a: "180 kHz", t: "mcq" },
+                    { q: "The parameter used to represent noise performance of a receiver relative to an ideal system is the noise ____.", a: "figure", t: "fitb" },
+                    { q: "What line coding format represents a binary 1 with a transition in the middle of the bit interval?", o: ["Manchester coding", "NRZ", "RZ", "AMI"], a: "Manchester coding", t: "mcq" },
+                    { q: "The filter designed to minimize ISI (Inter-Symbol Interference) in transmitters and receivers is the raised-____ filter.", a: "cosine", t: "fitb" },
+                    { q: "What is the primary advantage of SSB (Single Sideband) modulation over DSB-SC?", o: ["Saves half the bandwidth", "Simpler receiver circuit", "Better noise performance", "Requires zero carrier power"], a: "Saves half the bandwidth", t: "mcq" },
+                    { q: "In CDMA, the distinct codes used to separate multiple users are called ____ codes.", a: "orthogonal", t: "fitb" },
+                    { q: "The probability of receiving an incorrect bit in a digital system is called the Bit ____ Rate.", a: "Error", t: "fitb" }
+                ],
+                hard: [
+                    { q: "Which digital modulation technique provides the best bit error rate (BER) performance under additive white Gaussian noise?", o: ["BPSK", "QPSK", "16-QAM", "BFSK"], a: "BPSK", t: "mcq" },
+                    { q: "What is the theoretical maximum spectral efficiency (in bits/s/Hz) of a channel with an SNR of 15 (which is approx 12dB)?", o: ["4", "3", "15", "8"], a: "4", t: "mcq" },
+                    { q: "The mathematical theorem that defines the limit of error-free transmission rate over a noisy channel is the ____ channel coding theorem.", a: "Shannon", t: "fitb" },
+                    { q: "What coding scheme uses parity checks derived from sparse matrices to approach Shannon limit performance?", o: ["LDPC", "Reed-Solomon", "Hamming", "Huffman"], a: "LDPC", t: "mcq" },
+                    { q: "The mathematical standard representing thermal noise power spectral density in a resistor is given by the formula N = ____.", a: "kTB", t: "fitb" },
+                    { q: "Which multiplexing technique divides the channel spectrum into overlapping, mutually orthogonal sub-channels?", o: ["OFDM", "WDM", "CDMA", "SDMA"], a: "OFDM", t: "mcq" },
+                    { q: "What is the threshold effect in FM receivers?", o: ["Sudden drop in output SNR when input SNR falls below a limit", "Limitation on max frequency deviation", "Saturation of demodulator outputs", "Image frequency interference limit"], a: "Sudden drop in output SNR when input SNR falls below a limit", t: "mcq" },
+                    { q: "The phenomenon where signals arrive at a receiver via multiple paths causing fading is called ____ propagation.", a: "multipath", t: "fitb" },
+                    { q: "What is the processing gain of a spread spectrum system with a chip rate of 10 Mcps and a data rate of 10 kbps?", o: ["1000", "100", "10", "10000"], a: "1000", t: "mcq" },
+                    { q: "The parameter that determines how closely spaced symbols can be without causing ISI is the ____ rate.", a: "Nyquist", t: "fitb" },
+                    { q: "What is the image rejection ratio (IRR) of a receiver with a selectivity factor of 100?", o: ["40 dB", "20 dB", "10 dB", "100 dB"], a: "40 dB", t: "mcq" },
+                    { q: "The mathematical process of finding the optimal receiver filter to maximize output SNR is the ____ filter design.", a: "matched", t: "fitb" },
+                    { q: "What type of modulation is used in standard digital TV transmission because of its high resistance to multipath interference?", o: ["COFDM", "QPSK", "16-QAM", "GMSK"], a: "COFDM", t: "mcq" },
+                    { q: "The phase noise of a local oscillator is measured in units of ____.", a: "dBc/Hz", t: "fitb" },
+                    { q: "The technique used to estimate the channel state and combat fading is called channel ____.", a: "estimation", t: "fitb" }
+                ]
+            },
+            signals_systems: {
+                easy: [
+                    { q: "If a system's properties do not change over time, it is classified as a ____ system.", o: ["Time-invariant", "Time-varying", "Causal", "Static"], a: "Time-invariant", t: "mcq" },
+                    { q: "What is the Laplace transform of a unit impulse function delta(t)?", o: ["1", "1/s", "1/s^2", "e^-s"], a: "1", t: "mcq" },
+                    { q: "The output of an LTI system is determined by the ____ of the input signal and unit impulse response.", a: "convolution", t: "fitb" },
+                    { q: "Which transfer transform domain represents discrete-time systems?", o: ["Z-transform", "Laplace transform", "Fourier transform", "Hilbert transform"], a: "Z-transform", t: "mcq" },
+                    { q: "A system is stable if its impulse response is absolutely ____.", a: "integrable", t: "fitb" },
+                    { q: "What is the Fourier transform of a constant DC signal?", o: ["An impulse at f=0", "A constant", "Zero", "An impulse at f=infinity"], a: "An impulse at f=0", t: "mcq" },
+                    { q: "A continuous-time system is causal if its output depends only on ____ and past inputs.", a: "present", t: "fitb" },
+                    { q: "What is the Laplace transform of a unit step function u(t)?", o: ["1/s", "1", "s", "1/s^2"], a: "1/s", t: "mcq" },
+                    { q: "The region of s-plane where the Laplace integral converges is called Region of ____.", a: "Convergence", t: "fitb" },
+                    { q: "What is the fundamental period of a signal cos(2*pi*t)?", o: ["1", "2*pi", "pi", "0.5"], a: "1", t: "mcq" },
+                    { q: "A signal is classified as an energy signal if its total energy is finite and its average power is ____.", a: "zero", t: "fitb" },
+                    { q: "What does BIBO stand for in systems engineering?", o: ["Bounded-Input Bounded-Output", "Binary-Input Binary-Output", "Basic-Input Basic-Output", "Bounded-Impulse Bounded-Output"], a: "Bounded-Input Bounded-Output", t: "mcq" },
+                    { q: "The mathematical derivative of a unit step function is a unit ____ function.", a: "impulse", t: "fitb" },
+                    { q: "What is the Z-transform of a discrete unit impulse delta[n]?", o: ["1", "z^-1", "1/(1-z^-1)", "0"], a: "1", t: "mcq" },
+                    { q: "If a signal x(t) equals its time-reversed version x(-t), it is classified as an ____ signal.", a: "even", t: "fitb" }
+                ],
+                medium: [
+                    { q: "What is the convolution of a signal x(t) with delta(t - t0)?", o: ["x(t - t0)", "x(t)", "x(t0)", "delta(t)"], a: "x(t - t0)", t: "mcq" },
+                    { q: "The Fourier series represents any periodic signal as a sum of harmonically related ____ functions.", a: "sinusoidal", t: "fitb" },
+                    { q: "A continuous-time system has a transfer function H(s) = 1/(s + 2). What is its unit impulse response h(t)?", o: ["e^(-2t) u(t)", "e^(2t) u(t)", "cos(2t) u(t)", "t e^(-2t) u(t)"], a: "e^(-2t) u(t)", t: "mcq" },
+                    { q: "What is the ROC of a stable continuous-time LTI system?", o: ["Must include the jw-axis", "Must exclude the jw-axis", "Must be on the right side of s-plane", "Must be inside the unit circle"], a: "Must include the jw-axis", t: "mcq" },
+                    { q: "The sampling theorem states that the sampling frequency must be at least ____ times the maximum signal frequency.", a: "2", t: "fitb" },
+                    { q: "Which property of LTI systems implies that the order in which cascaded blocks are placed does not affect the output?", o: ["Commutative property", "Distributive property", "Associative property", "Linearity property"], a: "Commutative property", t: "mcq" },
+                    { q: "The Z-transform of a sequence x[n] = a^n u[n] is Z / (Z - a) with ROC |z| > ____.", a: "a", t: "fitb" },
+                    { q: "What type of system is characterized by a constant gain at all frequencies?", o: ["All-pass system", "Low-pass system", "High-pass system", "Band-pass system"], a: "All-pass system", t: "mcq" },
+                    { q: "The Laplace transform is used to analyze continuous-time systems, while the ____ transform is used for discrete-time systems.", a: "Z", t: "fitb" },
+                    { q: "What is the Fourier transform of a rectangular pulse in the frequency domain?", o: ["Sinc function", "Gaussian function", "Impulse train", "Step function"], a: "Sinc function", t: "mcq" },
+                    { q: "A discrete-time LTI system is causal if and only if its impulse response h[n] is zero for n < ____.", a: "0", t: "fitb" },
+                    { q: "What is the final value of a system with transfer function H(s) = 3/(s+3) subjected to a unit step input?", o: ["1", "3", "0", "0.5"], a: "1", t: "mcq" },
+                    { q: "The multiplication of two signals in the time domain corresponds to ____ in the frequency domain.", a: "convolution", t: "fitb" },
+                    { q: "What is the Nyquist interval for a signal bandlimited to 10 kHz?", o: ["50 microseconds", "100 microseconds", "10 microseconds", "200 microseconds"], a: "50 microseconds", t: "mcq" },
+                    { q: "A system whose output depends only on future inputs is classified as ____.", a: "non-causal", t: "fitb" }
+                ],
+                hard: [
+                    { q: "What is the discrete Fourier transform (DFT) of a sequence of length N?", o: ["Discrete in frequency", "Continuous in frequency", "Periodic in time only", "Infinite in length"], a: "Discrete in frequency", t: "mcq" },
+                    { q: "The Bilinear Transform maps the left half of the s-plane into the ____ of the z-plane.", o: ["Interior of unit circle", "Exterior of unit circle", "Boundary of unit circle", "Right half plane"], a: "Interior of unit circle", t: "mcq" },
+                    { q: "The Fourier transform of a periodic impulse train (Dirac comb) is also a ____.", a: "Dirac comb", t: "fitb" },
+                    { q: "What type of filter design is guaranteed to have a linear phase response?", o: ["FIR", "IIR", "Butterworth", "Chebyshev"], a: "FIR", t: "mcq" },
+                    { q: "The relationship between the Laplace transform H(s) and Fourier transform H(jw) is that H(jw) is H(s) evaluated at s = ____.", a: "jw", t: "fitb" },
+                    { q: "What parameter characterizes the steepness of the transition band in a Butterworth filter?", o: ["Filter order", "Cutoff frequency", "Passband ripple", "Stopband attenuation"], a: "Filter order", t: "mcq" },
+                    { q: "The phase velocity of a wave is constant in a non-____ medium.", a: "dispersive", t: "fitb" },
+                    { q: "What is the Z-transform of the sequence x[n] = -a^n u[-n-1]?", o: ["z / (z - a) with ROC |z| < |a|", "z / (z - a) with ROC |z| > |a|", "1 / (1 - az) with ROC |z| < |a|", "z / (z + a) with ROC |z| > |a|"], a: "z / (z - a) with ROC |z| < |a|", t: "mcq" },
+                    { q: "If the ROC of a Z-transform includes the unit circle, the corresponding discrete-time LTI system is ____.", a: "stable", t: "fitb" },
+                    { q: "What is the mapping between the s-plane and z-plane under the impulse invariant method?", o: ["z = e^(sT)", "z = (1+s)/(1-s)", "z = sT", "z = e^(-sT)"], a: "z = e^(sT)", t: "mcq" },
+                    { q: "The minimum phase system has all its poles and ____ inside the unit circle.", a: "zeros", t: "fitb" },
+                    { q: "What is the Hilbert transform of cos(wt)?", o: ["sin(wt)", "-sin(wt)", "-cos(wt)", "cos(wt)"], a: "sin(wt)", t: "mcq" },
+                    { q: "An IIR filter has poles that are located ____ the unit circle for stability.", a: "inside", t: "fitb" },
+                    { q: "The derivative property of the Fourier transform states that the Fourier transform of dx(t)/dt is ____ multiplied by X(jw).", a: "jw", t: "fitb" },
+                    { q: "What theorem relates the energy of a signal in the time domain to its spectral energy in the frequency domain?", o: ["Parseval's Theorem", "Plancherel's Theorem", "Nyquist's Theorem", "Shannon's Theorem"], a: "Parseval's Theorem", t: "mcq" }
+                ]
+            },
+            microprocessors: {
+                easy: [
+                    { q: "How many bits are in a byte?", o: ["4", "8", "16", "32"], a: "8", t: "mcq" },
+                    { q: "What register in the 8085 microprocessor is the primary destination for arithmetic operations?", o: ["Accumulator", "B register", "C register", "H register"], a: "Accumulator", t: "mcq" },
+                    { q: "The program counter in a microprocessor holds the address of the ____ instruction.", a: "next", t: "fitb" },
+                    { q: "What is the size of the address bus in the classic 8085 microprocessor?", o: ["8 bits", "16 bits", "20 bits", "32 bits"], a: "16 bits", t: "mcq" },
+                    { q: "The stack works on the principle of Last In, ____ Out.", a: "First", t: "fitb" },
+                    { q: "Which of the following is a hardware interrupt in 8085?", o: ["TRAP", "PCHL", "HLT", "NOP"], a: "TRAP", t: "mcq" },
+                    { q: "What flag is set to 1 when an arithmetic operation results in zero?", a: "Zero", t: "fitb" },
+                    { q: "How many flag bits does the 8085 microprocessor have?", o: ["5", "8", "16", "4"], a: "5", t: "mcq" },
+                    { q: "The clock frequency of the standard 8085 microprocessor is approximately ____ MHz.", a: "3", t: "fitb" },
+                    { q: "Which unit performs arithmetic and logical calculations in a microprocessor?", o: ["ALU", "Control Unit", "Decoder", "Register Array"], a: "ALU", t: "mcq" },
+                    { q: "A 16-bit register in the 8085 used to point to the top of the stack is called the Stack ____.", a: "Pointer", t: "fitb" },
+                    { q: "What is the maximum memory capacity that can be directly addressed by the 8085?", o: ["64 KB", "1 MB", "16 KB", "256 KB"], a: "64 KB", t: "mcq" },
+                    { q: "The execution of a single instruction consists of Fetch, Decode, and ____ phases.", a: "Execute", t: "fitb" },
+                    { q: "What assembly instruction does nothing but consume time cycles?", o: ["NOP", "HLT", "MOV", "ADD"], a: "NOP", t: "mcq" },
+                    { q: "The bidirectional bus in the 8085 microprocessor is the ____ bus.", a: "data", t: "fitb" }
+                ],
+                medium: [
+                    { q: "What is the size of the data bus in the 8086 microprocessor?", o: ["8 bits", "16 bits", "20 bits", "32 bits"], a: "16 bits", t: "mcq" },
+                    { q: "How many physical memory segments can the 8086 directly address?", a: "1", t: "fitb" },
+                    { q: "Which segment register in 8086 is used for holding instruction codes?", o: ["CS", "DS", "SS", "ES"], a: "CS", t: "mcq" },
+                    { q: "What is the address bus size of the 8086 microprocessor?", o: ["16 bits", "20 bits", "24 bits", "32 bits"], a: "20 bits", text: "mcq", a: "20 bits", t: "mcq" },
+                    { q: "The process of multiplexing the address and data lines in 8085 is resolved using the ____ signal.", a: "ALE", t: "fitb" },
+                    { q: "What type of machine cycle is executed first in any 8085 instruction?", o: ["Opcode Fetch", "Memory Read", "Memory Write", "I/O Read"], a: "Opcode Fetch", t: "mcq" },
+                    { q: "The register pair widely used as a memory pointer in 8085 instructions is the ____ register pair.", a: "HL", t: "fitb" },
+                    { q: "What is the highest priority hardware interrupt in the 8085 microprocessor?", o: ["TRAP", "RST 7.5", "RST 6.5", "INTR"], a: "TRAP", t: "mcq" },
+                    { q: "The 8086 instruction queue can prefetch up to ____ bytes of instructions.", a: "6", t: "fitb" },
+                    { q: "Which architectural block in 8086 is responsible for fetching instructions and segment calculations?", o: ["BIU", "EU", "ALU", "Control Unit"], a: "BIU", t: "mcq" },
+                    { q: "What is the physical address corresponding to Segment address 1000H and Offset address 2000H in 8086?", o: ["12000H", "30000H", "10200H", "21000H"], a: "12000H", t: "mcq" },
+                    { q: "The programmable peripheral interface (PPI) IC often interfaced with microprocessors is the IC ____.", a: "8255", t: "fitb" },
+                    { q: "What assembly instruction is used to read data from an input port in 8085?", o: ["IN", "OUT", "LDA", "MOV"], a: "IN", t: "mcq" },
+                    { q: "The pin that holds the microprocessor in a suspended state during DMA operations is the ____ pin.", a: "HOLD", t: "fitb" },
+                    { q: "What mode of the 8086 allows interfacing with multiple coprocessors on the system bus?", o: ["Maximum Mode", "Minimum Mode", "Protected Mode", "Real Mode"], a: "Maximum Mode", t: "mcq" }
+                ],
+                hard: [
+                    { q: "What execution unit pipeline hazard occurs when an instruction depends on the result of a previous instruction that has not yet completed?", o: ["Data hazard", "Structural hazard", "Control hazard", "Branch hazard"], a: "Data hazard", t: "mcq" },
+                    { q: "How many clock cycles (T-states) does a standard 8085 Opcode Fetch machine cycle take?", o: ["4", "3", "6", "10"], a: "4", t: "mcq" },
+                    { q: "The architecture style that uses separate storage and signal pathways for instructions and data is the ____ architecture.", a: "Harvard", t: "fitb" },
+                    { q: "What scheme allows an external I/O device to transfer data directly to or from system memory without microprocessor intervention?", o: ["DMA", "Interrupt", "Polling", "Programmed I/O"], a: "DMA", t: "mcq" },
+                    { q: "In the 8085, the instruction SIM stands for Set Interrupt ____.", a: "Mask", t: "fitb" },
+                    { q: "Which pin of 8086 indicates whether a memory read or an I/O read is occurring?", o: ["M/IO", "RD", "WR", "BHE"], a: "M/IO", t: "mcq" },
+                    { q: "The technique of overlapping instruction execution steps to improve overall performance is called ____.", a: "pipelining", t: "fitb" },
+                    { q: "What is the vector address of the RST 5.5 hardware interrupt in 8085?", o: ["002CH", "0034H", "003CH", "0024H"], a: "002CH", t: "mcq" },
+                    { q: "The IC 8257 is a programmable ____ controller.", a: "DMA", t: "fitb" },
+                    { q: "What type of memory segment has its physical size bounded to exactly 64KB in 8086?", o: ["Logical segment", "Physical segment", "Overlapped segment", "Non-overlapping segment"], a: "Logical segment", t: "mcq" },
+                    { q: "In a microprocessor, what register points to the current segment offset of stack memory?", o: ["SP", "BP", "IP", "SI"], a: "SP", t: "mcq" },
+                    { q: "The software interrupt instruction INT 3 in 8086 is primarily used for ____.", a: "debugging", t: "fitb" },
+                    { q: "What is the purpose of the READY pin in 8085 microprocessor?", o: ["To interface slow peripherals", "To reset the processor", "To indicate successful execution", "To request DMA"], a: "To interface slow peripherals", t: "mcq" },
+                    { q: "The instruction RIM stands for Read Interrupt ____.", a: "Mask", t: "fitb" },
+                    { q: "What register in 8086 is used as a loop counter for string instructions?", o: ["CX", "AX", "BX", "DX"], a: "CX", t: "mcq" }
+                ]
+            },
+            bjt: {
+                easy: [
+                    { q: "A Bipolar Junction Transistor is a current-controlled device. (True/False)", o: ["True", "False"], a: "True", t: "mcq" },
+                    { q: "How many PN junctions does a BJT contain?", o: ["1", "2", "3", "0"], a: "2", t: "mcq" },
+                    { q: "The three terminals of a BJT are Emitter, Base, and ____.", a: "Collector", t: "fitb" },
+                    { q: "Which terminal of a BJT is the most heavily doped?", o: ["Emitter", "Base", "Collector", "All are equal"], a: "Emitter", t: "mcq" },
+                    { q: "What BJT terminal has the largest physical size?", a: "collector", t: "fitb" },
+                    { q: "What region of operation does a BJT act as an open switch in?", o: ["Cutoff", "Active", "Saturation", "Breakdown"], a: "Cutoff", t: "mcq" },
+                    { q: "In a BJT, the base region is physically very thin and ____ doped.", a: "lightly", t: "fitb" },
+                    { q: "Which configuration of BJT provides both high voltage gain and high current gain?", o: ["Common Emitter", "Common Base", "Common Collector", "Emitter Follower"], a: "Common Emitter", t: "mcq" },
+                    { q: "The parameter Alpha represents the ratio of collector current to ____ current.", a: "emitter", t: "fitb" },
+                    { q: "What BJT configuration is widely used for impedance matching?", o: ["Common Collector", "Common Emitter", "Common Base", "Cascode"], a: "Common Collector", t: "mcq" },
+                    { q: "The current gain beta is equal to Alpha divided by (1 - ____).", a: "Alpha", t: "fitb" },
+                    { q: "For a BJT to operate in its active region, the base-emitter junction must be forward biased and base-collector junction must be ____ biased.", o: ["Reverse", "Forward", "Unbiased", "Saturated"], a: "Reverse", t: "mcq" },
+                    { q: "The common-collector configuration has a voltage gain of approximately ____.", a: "1", t: "fitb" },
+                    { q: "Which current in a BJT is the largest?", o: ["Emitter current", "Base current", "Collector current", "Leakage current"], a: "Emitter current", t: "mcq" },
+                    { q: "A thermal runaway in BJTs occurs because collector current increases with an increase in ____.", a: "temperature", t: "fitb" }
+                ],
+                medium: [
+                    { q: "What is the typical value of Beta for standard small-signal BJTs?", o: ["100 to 300", "1 to 10", "1000 to 5000", "Less than 1"], a: "100 to 300", t: "mcq" },
+                    { q: "The process of maintaining a stable operating point against temperature variations is called ____ stabilization.", a: "bias", t: "fitb" },
+                    { q: "In Common Emitter configuration, what is the phase shift between the input base voltage and the output collector voltage?", o: ["180 degrees", "0 degrees", "90 degrees", "270 degrees"], a: "180 degrees", t: "mcq" },
+                    { q: "What is the small-signal transconductance (gm) of a BJT at room temperature with IC = 1mA?", o: ["40 mS", "25 mS", "10 mS", "100 mS"], a: "40 mS", t: "mcq" },
+                    { q: "The current that flows in a BJT even when base current is zero is called collector-to-emitter ____ current.", a: "leakage", t: "fitb" },
+                    { q: "Which bias method provides the absolute best stability against variations in Beta?", o: ["Voltage Divider Bias", "Fixed Bias", "Collector Feedback Bias", "Emitter Bias"], a: "Voltage Divider Bias", t: "mcq" },
+                    { q: "A Darlington pair configuration provides a very high input ____.", a: "impedance", t: "fitb" },
+                    { q: "What is the relationship between small signal parameters r_pi and g_m?", o: ["r_pi = Beta / g_m", "r_pi = Beta * g_m", "r_pi = g_m / Beta", "r_pi = 1 / g_m"], a: "r_pi = Beta / g_m", t: "mcq" },
+                    { q: "The operating point of a BJT plotted on the output characteristics is called the ____ point.", a: "Q", t: "fitb" },
+                    { q: "In the hybrid-pi model of BJT, what capacitor models the charge storage in the base-emitter junction?", o: ["C_pi", "C_mu", "C_cs", "C_load"], a: "C_pi", t: "mcq" },
+                    { q: "The feedback capacitor between collector and base is amplified in common emitter amplifiers due to the ____ effect.", a: "Miller", t: "fitb" },
+                    { q: "What BJT connection behaves as an emitter follower?", o: ["Common Collector", "Common Emitter", "Common Base", "Differential"], a: "Common Collector", t: "mcq" },
+                    { q: "The voltage across collector and emitter of a fully saturated silicon BJT is approximately ____ volts.", a: "0.2", t: "fitb" },
+                    { q: "What parameter measures the change in collector current with respect to temperature and Beta variations?", o: ["Stability factor", "Gain margin", "Thermal resistance", "Noise figure"], a: "Stability factor", text: "mcq", a: "Stability factor", t: "mcq" },
+                    { q: "In the active region, the collector current is independent of the collector-emitter voltage. (True/False)", o: ["True", "False"], a: "True", t: "mcq" }
+                ],
+                hard: [
+                    { q: "What is the physical cause of the Early Effect in BJTs?", o: ["Base-width modulation", "Thermal runaway", "Carrier recombination", "High doping of collector"], a: "Base-width modulation", t: "mcq" },
+                    { q: "The high-frequency cutoff of a common-emitter amplifier is primarily limited by the ____ capacitance multiplication.", a: "Miller", t: "fitb" },
+                    { q: "What parameter represents the voltage at which the extrapolated collector characteristics intersect the negative VCE axis?", o: ["Early Voltage", "Breakdown Voltage", "Threshold Voltage", "Saturation Voltage"], a: "Early Voltage", t: "mcq" },
+                    { q: "In a BJT amplifier, what is the output resistance of an ideal Common Base configuration?", o: ["Very High", "Very Low", "Zero", "Exactly r_pi"], a: "Very High", t: "mcq" },
+                    { q: "The frequency at which the common-emitter short-circuit current gain drops to unity is known as the ____ frequency.", a: "transition", t: "fitb" },
+                    { q: "Which BJT configuration is most suitable for high frequency applications due to the absence of Miller capacitance feedback?", o: ["Common Base", "Common Emitter", "Common Collector", "Darlington Pair"], a: "Common Base", t: "mcq" },
+                    { q: "The maximum high-frequency limit where power gain becomes unity is abbreviated as ____.", a: "fmax", t: "fitb" },
+                    { q: "What circuit configuration cascades a Common Emitter stage with a Common Base stage to achieve high bandwidth?", o: ["Cascode Amplifier", "Darlington Pair", "Push-Pull Amplifier", "Differential Amplifier"], a: "Cascode Amplifier", t: "mcq" },
+                    { q: "In high-frequency hybrid-pi model, the capacitor C_mu represents the base-____ depletion capacitance.", a: "collector", t: "fitb" },
+                    { q: "What is the transconductance formula of a BJT at temperature T?", o: ["gm = q * IC / (k * T)", "gm = k * T / (q * IC)", "gm = IC / VCE", "gm = Beta * IC"], a: "gm = q * IC / (k * T)", t: "mcq" },
+                    { q: "The input resistance looking into the emitter of a common-base stage is approximately ____.", a: "1/gm", t: "fitb" },
+                    { q: "Which distortion in power BJTs is prevented by using a heat sink?", o: ["Thermal runaway", "Crossover distortion", "Harmonic distortion", "Phase distortion"], a: "Thermal runaway", t: "mcq" },
+                    { q: "The current gain parameter Alpha is related to emitter injection efficiency and base ____ factor.", a: "transport", t: "fitb" },
+                    { q: "What is the primary current transport mechanism across the base of an npn BJT?", o: ["Diffusion of electrons", "Drift of holes", "Recombination of electrons", "Tunneling of holes"], a: "Diffusion of electrons", t: "mcq" },
+                    { q: "The Kirk effect (or base push-out) occurs in BJTs at high ____ densities.", a: "current", t: "fitb" }
+                ]
+            }
+        };
+
+        // ----------------- App State Management -----------------
+        let loggedInUser = null;
+        let activeDomain = "";
+        let activeDomainName = "";
+        let activeLevel = "";
+        let activeQuestionsList = [];
+        let activeQuestionIdx = 0;
+        
+        // This array holds exact status of all 15 questions
+        // Structure: { q, selectedAnswer, timeSpent, timedOut, skipped }
+        let studentResponses = []; 
+
+        // Timer States
+        let countdownTimerId = null;
+        let secondsRemaining = 15;
+        let questionStartTimestamp = 0;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDomainGrid();
+            checkSessionPersistence();
+        });
+
+        function checkSessionPersistence() {
+            const currentSession = localStorage.getItem('ece_simulator_active_user');
+            if (currentSession) {
+                loggedInUser = JSON.parse(currentSession);
+                updateProfileWidget();
+                showView('view-dashboard');
+            } else {
+                showView('view-signin');
+            }
+        }
+
+        // ----------------- View Transitions -----------------
+        function showView(viewId) {
+            const views = ["view-signin", "view-signup", "view-dashboard", "view-level", "view-quiz", "view-results"];
+            views.forEach(v => {
+                const element = document.getElementById(v);
+                if (v === viewId) {
+                    element.classList.remove("hidden");
+                } else {
+                    element.classList.add("hidden");
+                }
+            });
+        }
+
+        // ----------------- Auth Handlers -----------------
+        function handleSignUp(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById("signup-username").value.trim();
+            const passwordInput = document.getElementById("signup-password").value.trim();
+            const errorDiv = document.getElementById("signup-error");
+            errorDiv.classList.add("hidden");
+
+            if (!usernameInput || !passwordInput) return;
+
+            let usersList = JSON.parse(localStorage.getItem('ece_simulator_registered_users')) || [];
+            const exists = usersList.find(u => u.username.toLowerCase() === usernameInput.toLowerCase());
+            if (exists) {
+                errorDiv.textContent = "Username already exists.";
+                errorDiv.classList.remove("hidden");
+                return;
+            }
+
+            const newProfile = {
+                username: usernameInput,
+                password: passwordInput,
+                userId: "ECE-ID-" + Math.floor(1000 + Math.random() * 9000)
+            };
+
+            usersList.push(newProfile);
+            localStorage.setItem('ece_simulator_registered_users', JSON.stringify(usersList));
+
+            loggedInUser = newProfile;
+            localStorage.setItem('ece_simulator_active_user', JSON.stringify(loggedInUser));
+            updateProfileWidget();
+            showView('view-dashboard');
+        }
+
+        function handleSignIn(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById("signin-username").value.trim();
+            const passwordInput = document.getElementById("signin-password").value.trim();
+            const errorDiv = document.getElementById("signin-error");
+            errorDiv.classList.add("hidden");
+
+            if (!usernameInput || !passwordInput) return;
+
+            const usersList = JSON.parse(localStorage.getItem('ece_simulator_registered_users')) || [];
+            const user = usersList.find(u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password === passwordInput);
+
+            if (!user) {
+                errorDiv.textContent = "Invalid username or password.";
+                errorDiv.classList.remove("hidden");
+                return;
+            }
+
+            loggedInUser = user;
+            localStorage.setItem('ece_simulator_active_user', JSON.stringify(loggedInUser));
+            updateProfileWidget();
+            showView('view-dashboard');
+        }
+
+        function handleLogout() {
+            loggedInUser = null;
+            localStorage.removeItem('ece_simulator_active_user');
+            document.getElementById("user-profile-widget").classList.add("hidden");
+            document.getElementById("signin-username").value = "";
+            document.getElementById("signin-password").value = "";
+            showView('view-signin');
+        }
+
+        function updateProfileWidget() {
+            if (loggedInUser) {
+                document.getElementById("widget-username").textContent = loggedInUser.username;
+                document.getElementById("widget-userid").textContent = loggedInUser.userId;
+                document.getElementById("user-profile-widget").classList.remove("hidden");
+            }
+        }
+
+        // ----------------- Dashboard Layout -----------------
+        function renderDomainGrid() {
+            const grid = document.getElementById("domain-grid");
+            grid.innerHTML = "";
+            domains.forEach(d => {
+                const btn = document.createElement("button");
+                btn.className = "p-5 bg-slate-900 border border-slate-800 hover:border-blue-500 rounded-lg text-left hover:bg-slate-850 transition-all text-slate-100 flex flex-col justify-between h-36";
+                btn.onclick = () => selectDomain(d.id, d.name);
+                btn.innerHTML = `
+                    <div>
+                        <h3 class="font-bold text-sm md:text-base text-blue-400">${d.name}</h3>
+                        <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${d.desc}</p>
+                    </div>
+                    <span class="text-[11px] text-blue-500 font-semibold mt-4 block">Practice &rarr;</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectDomain(domainId, name) {
+            activeDomain = domainId;
+            activeDomainName = name;
+            document.getElementById("level-domain-title").textContent = `Domain: ${name}`;
+            showView('view-level');
+        }
+
+        // ----------------- Active Testing & Navigation Engine -----------------
+        function startSession(level) {
+            activeLevel = level;
+            const baseList = eceTemplates[activeDomain]?.[activeLevel] || [];
+            if (baseList.length < 15) {
+                alert("Questions under construction. Please select another combination.");
+                return;
+            }
+
+            // Slice out exactly 15 questions, randomized
+            activeQuestionsList = [...baseList].sort(() => 0.5 - Math.random()).slice(0, 15);
+            activeQuestionIdx = 0;
+
+            // Initialize responses state arrays for all 15 spaces
+            studentResponses = Array.from({ length: 15 }, (_, i) => ({
+                questionObj: activeQuestionsList[i],
+                selectedAnswer: "", 
+                timeSpent: 0,
+                timedOut: false,
+                skipped: false
+            }));
+
+            showView('view-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (activeQuestionIdx >= 15) {
+                endQuizSession();
+                return;
+            }
+
+            // Update Header Meta
+            document.getElementById("quiz-meta").textContent = `${activeDomainName} | ${activeLevel.toUpperCase()}`;
+            document.getElementById("question-progress").textContent = `Question ${activeQuestionIdx + 1} of 15`;
+
+            const currentResponse = studentResponses[activeQuestionIdx];
+            const qObj = currentResponse.questionObj;
+            document.getElementById("question-text").textContent = qObj.q;
+
+            // Back button control
+            const backBtn = document.getElementById("nav-back-btn");
+            backBtn.disabled = (activeQuestionIdx === 0);
+
+            // Render Inputs depending on type (MCQ or FITB)
+            const inputsContainer = document.getElementById("answer-inputs");
+            inputsContainer.innerHTML = "";
+
+            if (qObj.t === "mcq") {
+                qObj.o.forEach(opt => {
+                    const label = document.createElement("label");
+                    label.className = "flex items-center gap-3 p-3 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg cursor-pointer transition-all";
+                    
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = "quiz-mcq-choice";
+                    radio.value = opt;
+                    radio.className = "text-blue-500 focus:ring-0 focus:ring-offset-0 bg-slate-950 border-slate-800";
+                    
+                    // Retain previously selected answer if navigating back/forth
+                    if (currentResponse.selectedAnswer === opt) {
+                        radio.checked = true;
+                    }
+
+                    radio.onchange = () => {
+                        updateAnswerStateText();
+                    };
+
+                    const span = document.createElement("span");
+                    span.textContent = opt;
+                    span.className = "text-slate-300 text-xs md:text-sm";
+
+                    label.appendChild(radio);
+                    label.appendChild(span);
+                    inputsContainer.appendChild(label);
+                });
+            } else if (qObj.t === "fitb") {
+                const textInput = document.createElement("input");
+                textInput.type = "text";
+                textInput.id = "quiz-fitb-field";
+                textInput.placeholder = "Type your short answer here...";
+                textInput.className = "w-full bg-slate-900 border border-slate-800 rounded px-4 py-3 text-slate-100 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all font-mono";
+                textInput.autocomplete = "off";
+                
+                // Retain previously entered text
+                textInput.value = currentResponse.selectedAnswer;
+
+                textInput.oninput = () => {
+                    updateAnswerStateText();
+                };
+
+                inputsContainer.appendChild(textInput);
+            }
+
+            updateAnswerStateText();
+
+            // Set timestamps & start timer
+            questionStartTimestamp = Date.now();
+            initializeTimer();
+        }
+
+        function updateAnswerStateText() {
+            const indicator = document.getElementById("answered-indicator");
+            const currentResponse = studentResponses[activeQuestionIdx];
+            
+            // Look for live user input
+            let currentLiveInput = getLiveInput();
+
+            if (currentLiveInput) {
+                indicator.innerHTML = `Status: <span class="text-blue-400 font-semibold">Answered</span>`;
+            } else if (currentResponse.skipped) {
+                indicator.innerHTML = `Status: <span class="text-yellow-500 font-semibold">Skipped / Unanswered</span>`;
+            } else if (currentResponse.timedOut) {
+                indicator.innerHTML = `Status: <span class="text-red-400 font-semibold">Timed Out</span>`;
+            } else {
+                indicator.innerHTML = `Status: <span class="text-slate-500">Unanswered</span>`;
+            }
+        }
+
+        function getLiveInput() {
+            const qObj = activeQuestionsList[activeQuestionIdx];
+            if (qObj.t === "mcq") {
+                const checked = document.querySelector('input[name="quiz-mcq-choice"]:checked');
+                return checked ? checked.value : "";
+            } else if (qObj.t === "fitb") {
+                const el = document.getElementById("quiz-fitb-field");
+                return el ? el.value.trim() : "";
+            }
+            return "";
+        }
+
+        // ----------------- Core Navigation Functions -----------------
+        function saveCurrentState(skippedByChoice = false, timedOut = false) {
+            const currentResponse = studentResponses[activeQuestionIdx];
+            const liveAns = getLiveInput();
+            const timeElapsed = Math.round((Date.now() - questionStartTimestamp) / 1000);
+
+            currentResponse.timeSpent += timeElapsed;
+
+            if (timedOut) {
+                currentResponse.timedOut = true;
+                currentResponse.skipped = false;
+                currentResponse.selectedAnswer = "";
+            } else if (skippedByChoice) {
+                currentResponse.skipped = true;
+                currentResponse.timedOut = false;
+                currentResponse.selectedAnswer = "";
+            } else {
+                if (liveAns) {
+                    currentResponse.selectedAnswer = liveAns;
+                    currentResponse.skipped = false;
+                    currentResponse.timedOut = false;
+                }
+                // If nothing was entered and they just hit next, keep it as unanswered
+            }
+        }
+
+        function submitAndGoNext() {
+            saveCurrentState(false, false);
+            clearInterval(countdownTimerId);
+            
+            activeQuestionIdx++;
+            loadQuestion();
+        }
+
+        function goToPrevQuestion() {
+            if (activeQuestionIdx > 0) {
+                saveCurrentState(false, false);
+                clearInterval(countdownTimerId);
+
+                activeQuestionIdx--;
+                loadQuestion();
+            }
+        }
+
+        function skipAndMarkNotAnswered() {
+            saveCurrentState(true, false);
+            clearInterval(countdownTimerId);
+
+            activeQuestionIdx++;
+            loadQuestion();
+        }
+
+        function clearCurrentSelection() {
+            const qObj = activeQuestionsList[activeQuestionIdx];
+            if (qObj.t === "mcq") {
+                const checked = document.querySelector('input[name="quiz-mcq-choice"]:checked');
+                if (checked) checked.checked = false;
+            } else if (qObj.t === "fitb") {
+                const el = document.getElementById("quiz-fitb-field");
+                if (el) el.value = "";
+            }
+            
+            // Reset active response state values
+            const currentResponse = studentResponses[activeQuestionIdx];
+            currentResponse.selectedAnswer = "";
+            currentResponse.skipped = false;
+            currentResponse.timedOut = false;
+
+            updateAnswerStateText();
+        }
+
+        // ----------------- Timer Controls -----------------
+        function initializeTimer() {
+            clearInterval(countdownTimerId);
+            secondsRemaining = 15;
+            updateTimerDisplay();
+
+            countdownTimerId = setInterval(() => {
+                secondsRemaining--;
+                updateTimerDisplay();
+
+                if (secondsRemaining <= 0) {
+                    clearInterval(countdownTimerId);
+                    handleTimeOutAutoSubmit();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById("countdown-timer");
+            display.textContent = `${secondsRemaining}s`;
+            
+            const timerBox = document.getElementById("timer-box");
+            if (secondsRemaining <= 4) {
+                timerBox.className = "flex flex-col items-center bg-red-950 border border-red-500 px-3 py-1 rounded animate-pulse";
+            } else {
+                timerBox.className = "flex flex-col items-center bg-slate-900 border border-slate-800 px-3 py-1 rounded";
+            }
+        }
+
+        function handleTimeOutAutoSubmit() {
+            // Save as timed out, then transition to next
+            saveCurrentState(false, true);
+            activeQuestionIdx++;
+            loadQuestion();
+        }
+
+        function abortSession() {
+            if (confirm("Are you sure you want to stop and return to the home page? Your active progress will be lost.")) {
+                clearInterval(countdownTimerId);
+                showView('view-dashboard');
+            }
+        }
+
+        // ----------------- Grading Evaluation Logic -----------------
+        function endQuizSession() {
+            clearInterval(countdownTimerId);
+            showView('view-results');
+
+            let correctTotal = 0;
+
+            // Process scores
+            studentResponses.forEach(res => {
+                const correctAns = res.questionObj.a.toLowerCase().trim();
+                const userAns = res.selectedAnswer.toLowerCase().trim();
+                
+                // Set isCorrect property on evaluation
+                if (res.selectedAnswer && !res.skipped && !res.timedOut) {
+                    res.isCorrect = (userAns === correctAns);
+                    if (res.isCorrect) correctTotal++;
+                } else {
+                    res.isCorrect = false;
+                }
+            });
+
+            // Set Rating (Good, Bad (Needs Improvement), Excellent)
+            const ratingBadge = document.getElementById("performance-rating-badge");
+            
+            if (correctTotal >= 12) {
+                ratingBadge.textContent = "Excellent";
+                ratingBadge.className = "mt-2 px-5 py-1.5 rounded-full text-xs font-extrabold tracking-widest uppercase bg-green-950 text-green-400 border border-green-800";
+            } else if (correctTotal >= 7) {
+                ratingBadge.textContent = "Good";
+                ratingBadge.className = "mt-2 px-5 py-1.5 rounded-full text-xs font-extrabold tracking-widest uppercase bg-blue-950 text-blue-400 border border-blue-800";
+            } else {
+                ratingBadge.textContent = "Needs Improvement"; // Professional representation of "Bad" marks
+                ratingBadge.className = "mt-2 px-5 py-1.5 rounded-full text-xs font-extrabold tracking-widest uppercase bg-red-950 text-red-400 border border-red-800";
+            }
+
+            document.getElementById("final-score").textContent = correctTotal;
+            document.getElementById("total-score").textContent = "15";
+            
+            const accuracyPercent = Math.round((correctTotal / 15) * 100);
+            document.getElementById("percentage-score").textContent = `${accuracyPercent}% accuracy rate`;
+
+            // Display dynamic AI review evaluation block
+            generateAIEvaluation(correctTotal);
+
+            // Populate Breakdown list
+            const breakdownContainer = document.getElementById("results-breakdown");
+            breakdownContainer.innerHTML = "";
+
+            studentResponses.forEach((res, index) => {
+                const item = document.createElement("div");
+                item.className = "py-4 flex flex-col gap-2";
+
+                const questionText = document.createElement("p");
+                questionText.className = "text-xs md:text-sm text-slate-200 font-medium leading-relaxed";
+                questionText.innerHTML = `<span class="text-slate-500 mr-1 font-mono">${index + 1}.</span> ${res.questionObj.q}`;
+
+                const rowLine = document.createElement("div");
+                rowLine.className = "text-[11px] flex flex-wrap items-center gap-2 mt-1";
+
+                const statusBadge = document.createElement("span");
+                if (res.isCorrect) {
+                    statusBadge.className = "bg-green-950 text-green-400 border border-green-800/80 px-2 py-0.5 rounded font-mono text-[9px] uppercase";
+                    statusBadge.textContent = "Correct";
+                } else if (res.timedOut) {
+                    statusBadge.className = "bg-red-950 text-red-400 border border-red-900/40 px-2 py-0.5 rounded font-mono text-[9px] uppercase";
+                    statusBadge.textContent = "Timed Out";
+                } else if (res.skipped || !res.selectedAnswer) {
+                    statusBadge.className = "bg-yellow-950 text-yellow-400 border border-yellow-900/40 px-2 py-0.5 rounded font-mono text-[9px] uppercase";
+                    statusBadge.textContent = "Skipped";
+                } else {
+                    statusBadge.className = "bg-red-950 text-red-400 border border-red-800/80 px-2 py-0.5 rounded font-mono text-[9px] uppercase";
+                    statusBadge.textContent = "Incorrect";
+                }
+
+                const responseText = document.createElement("span");
+                const shownResponse = res.selectedAnswer ? res.selectedAnswer : "[No response recorded]";
+                responseText.innerHTML = `Your response: <strong class="text-slate-300 font-mono">${shownResponse}</strong>`;
+
+                const expectedText = document.createElement("span");
+                expectedText.className = "text-slate-500 italic";
+                expectedText.innerHTML = `(Expected: <strong class="text-slate-400 font-mono">${res.questionObj.a}</strong>)`;
+
+                rowLine.appendChild(statusBadge);
+                rowLine.appendChild(responseText);
+                if (!res.isCorrect) {
+                    rowLine.appendChild(expectedText);
+                }
+
+                item.appendChild(questionText);
+                item.appendChild(rowLine);
+                breakdownContainer.appendChild(item);
+            });
+        }
+
+        function generateAIEvaluation(score) {
+            const aiText = document.getElementById("ai-evaluation-text");
+            const totalDuration = studentResponses.reduce((acc, curr) => acc + curr.timeSpent, 0);
+            const avgTime = Math.round(totalDuration / 15);
+
+            let message = "";
+            if (score >= 12) {
+                message = `AI Assessment: Outstanding performance in ${activeDomainName} (${activeLevel.toUpperCase()}). With an average processing delay of ${avgTime}s per node, your architectural timing margins are exceptional. Ready for the next difficulty layer.`;
+            } else if (score >= 7) {
+                message = `AI Assessment: Balanced score profile. You have structured fundamentals down but met with minor delays/timeouts (average of ${avgTime}s per question). Speeding up mathematical verification loops is recommended.`;
+            } else {
+                message = `AI Assessment: Concept gaps detected. With an average calculation time of ${avgTime}s, timed constraints affected overall accuracy. Recommend revising base formulas for ${activeDomainName} and retrying with standard parameters.`;
+            }
+
+            aiText.textContent = message;
+        }
+
+        function restartQuiz() {
+            startSession(activeLevel);
+        }
+    </script>
+</body>
+</html>
